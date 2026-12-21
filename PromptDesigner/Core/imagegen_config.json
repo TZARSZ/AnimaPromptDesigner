@@ -1,0 +1,15 @@
+﻿{
+    "ExtraArgs":  "",
+    "OutputDir":  "",
+    "PythonExe":  "",
+    "GallerySort":  "Newest",
+    "ClipFile":  "",
+    "ComfyDir":  "",
+    "WorkflowJson":  "",
+    "LoraFile":  "",
+    "VaeFile":  "",
+    "Port":  8188,
+    "GallerySize":  210,
+    "AutoFreeVram":  false,
+    "ModelFile":  ""
+}
