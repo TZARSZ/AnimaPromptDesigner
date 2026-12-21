@@ -1,0 +1,181 @@
+{
+  "Type": "FullPrompt",
+  "MultiCharMode": "Flat",
+  "ManualSubjectCount": "2girls",
+  "AutoSolo": true,
+  "Meta": {
+    "Quality": [
+      { "Text": "masterpiece", "Category": 5, "Weight": 1.0 },
+      { "Text": "best quality", "Category": 5, "Weight": 1.0 },
+      { "Text": "score_9", "Category": 5, "Weight": 1.0 },
+      { "Text": "score_8", "Category": 5, "Weight": 1.0 },
+      { "Text": "score_7", "Category": 5, "Weight": 1.0 },
+      { "Text": "year 2025", "Category": 5, "Weight": 1.0 },
+      { "Text": "safe", "Category": 5, "Weight": 1.0 }
+    ],
+    "MetaTags": [
+      { "Text": "highres", "Category": 5, "Weight": 1.0 },
+      { "Text": "absurdres", "Category": 5, "Weight": 1.0 },
+      { "Text": "official style", "Category": 5, "Weight": 0.9 }
+    ],
+    "Artists": [
+      { "Text": "nomura_tetsuya", "Category": 1, "Weight": 1.05 }
+    ]
+  },
+  "Characters": [
+    {
+      "Id": "11111111-1111-1111-1111-111111111111",
+      "Name": "Tifa",
+      "Gender": "girl",
+      "Position": "left",
+      "TargetCharId": "",
+      "Character": [
+        { "Text": "tifa_lockhart", "Category": 4, "Weight": 1.0 }
+      ],
+      "Series": [
+        { "Text": "final_fantasy_vii", "Category": 3, "Weight": 1.0 }
+      ],
+      "Body": [
+        { "Text": "slender", "Category": 0, "Weight": 1.0 },
+        { "Text": "athletic", "Category": 0, "Weight": 1.0 },
+        { "Text": "large_breasts", "Category": 0, "Weight": 1.0 },
+        { "Text": "narrow_waist", "Category": 0, "Weight": 1.0 },
+        { "Text": "midriff", "Category": 0, "Weight": 1.0 }
+      ],
+      "Hair": [
+        { "Text": "black_hair", "Category": 0, "Weight": 1.0 },
+        { "Text": "very_long_hair", "Category": 0, "Weight": 1.0 },
+        { "Text": "dolphin_tail_hair", "Category": 0, "Weight": 1.0 },
+        { "Text": "side_locks", "Category": 0, "Weight": 1.0 }
+      ],
+      "Face": [
+        { "Text": "red_eyes", "Category": 0, "Weight": 1.1 },
+        { "Text": "eyelashes", "Category": 0, "Weight": 1.0 },
+        { "Text": "light_blush", "Category": 0, "Weight": 0.85 }
+      ],
+      "Outfit": [
+        { "Text": "white_tank_top", "Category": 0, "Weight": 1.0 },
+        { "Text": "black_sports_bra", "Category": 0, "Weight": 1.0 },
+        { "Text": "black_skirt", "Category": 0, "Weight": 1.0 },
+        { "Text": "pleated_skirt", "Category": 0, "Weight": 1.0 },
+        { "Text": "suspenders", "Category": 0, "Weight": 1.0 },
+        { "Text": "black_gloves", "Category": 0, "Weight": 1.0 },
+        { "Text": "fingerless_gloves", "Category": 0, "Weight": 1.0 },
+        { "Text": "thighhighs", "Category": 0, "Weight": 1.0 },
+        { "Text": "red_boots", "Category": 0, "Weight": 1.0 }
+      ],
+      "Pose": [
+        { "Text": "standing", "Category": 0, "Weight": 1.0 },
+        { "Text": "hands_on_hips", "Category": 0, "Weight": 1.0 },
+        { "Text": "leaning_forward", "Category": 0, "Weight": 0.9 }
+      ],
+      "Expression": [
+        { "Text": "smile", "Category": 0, "Weight": 1.0 },
+        { "Text": "confident", "Category": 0, "Weight": 1.0 },
+        { "Text": "looking_at_another", "Category": 0, "Weight": 1.0 }
+      ]
+    },
+    {
+      "Id": "22222222-2222-2222-2222-222222222222",
+      "Name": "Aerith",
+      "Gender": "girl",
+      "Position": "side by side with",
+      "TargetCharId": "11111111-1111-1111-1111-111111111111",
+      "Character": [
+        { "Text": "aerith_gainsborough", "Category": 4, "Weight": 1.0 }
+      ],
+      "Series": [
+        { "Text": "final_fantasy_vii", "Category": 3, "Weight": 1.0 }
+      ],
+      "Body": [
+        { "Text": "slender", "Category": 0, "Weight": 1.0 },
+        { "Text": "petite", "Category": 0, "Weight": 0.95 },
+        { "Text": "medium_breasts", "Category": 0, "Weight": 1.0 },
+        { "Text": "fair_skin", "Category": 0, "Weight": 1.0 }
+      ],
+      "Hair": [
+        { "Text": "brown_hair", "Category": 0, "Weight": 1.0 },
+        { "Text": "long_hair", "Category": 0, "Weight": 1.0 },
+        { "Text": "braid", "Category": 0, "Weight": 1.0 },
+        { "Text": "hair_ribbon", "Category": 0, "Weight": 1.0 },
+        { "Text": "pink_ribbon", "Category": 0, "Weight": 1.1 },
+        { "Text": "parted_bangs", "Category": 0, "Weight": 1.0 }
+      ],
+      "Face": [
+        { "Text": "green_eyes", "Category": 0, "Weight": 1.1 },
+        { "Text": "eyelashes", "Category": 0, "Weight": 1.0 },
+        { "Text": "warm_smile", "Category": 0, "Weight": 1.0 }
+      ],
+      "Outfit": [
+        { "Text": "pink_dress", "Category": 0, "Weight": 1.0 },
+        { "Text": "red_jacket", "Category": 0, "Weight": 1.0 },
+        { "Text": "cropped_jacket", "Category": 0, "Weight": 1.0 },
+        { "Text": "choker", "Category": 0, "Weight": 1.0 },
+        { "Text": "bracelet", "Category": 0, "Weight": 1.0 },
+        { "Text": "brown_boots", "Category": 0, "Weight": 1.0 }
+      ],
+      "Pose": [
+        { "Text": "standing", "Category": 0, "Weight": 1.0 },
+        { "Text": "holding_flowers", "Category": 0, "Weight": 1.0 },
+        { "Text": "head_tilt", "Category": 0, "Weight": 1.0 }
+      ],
+      "Expression": [
+        { "Text": "open_mouth", "Category": 0, "Weight": 1.0 },
+        { "Text": "happy", "Category": 0, "Weight": 1.0 },
+        { "Text": "looking_at_viewer", "Category": 0, "Weight": 1.0 }
+      ]
+    }
+  ],
+  "Composition": {
+    "Framing": [
+      { "Text": "cowboy_shot", "Category": 0, "Weight": 1.0 },
+      { "Text": "eye_level", "Category": 0, "Weight": 1.0 },
+      { "Text": "depth_of_field", "Category": 0, "Weight": 1.0 }
+    ],
+    "Background": [
+      { "Text": "church", "Category": 0, "Weight": 1.0 },
+      { "Text": "ruins", "Category": 0, "Weight": 1.0 },
+      { "Text": "flower_field", "Category": 0, "Weight": 1.0 },
+      { "Text": "yellow_flowers", "Category": 0, "Weight": 1.0 },
+      { "Text": "sunbeam", "Category": 0, "Weight": 1.15 },
+      { "Text": "dust_motes", "Category": 0, "Weight": 1.0 }
+    ],
+    "Description": "A cowboy shot featuring 2girls. On the left is tifa lockhart from final fantasy vii, with slender, athletic, large breasts, narrow waist, midriff, black hair, very long hair, dolphin tail hair, side locks, red eyes, eyelashes, light blush, wearing white tank top, black sports bra, black skirt, pleated skirt, suspenders, black gloves, fingerless gloves, thighhighs, red boots, standing, hands on hips, leaning forward, with a smile, confident, looking at another expression. Aerith is side by side with Tifa, from final fantasy vii, with slender, petite, medium breasts, fair skin, brown hair, long hair, braid, hair ribbon, pink ribbon, parted bangs, green eyes, eyelashes, warm smile, wearing pink dress, red jacket, cropped jacket, choker, bracelet, brown boots, standing, holding flowers, head tilt, with a open mouth, happy, looking at viewer expression. The scene is set inside the ruined Sector 5 church surrounded by yellow lilies, illuminated by late afternoon sunlight pouring through the broken ceiling in warm golden god rays, with a peaceful, nostalgic, warm atmosphere.",
+    "NL": {
+      "Scene": "inside the ruined Sector 5 church surrounded by yellow lilies",
+      "Lighting": "late afternoon sunlight pouring through the broken ceiling in warm golden god rays",
+      "Atmosphere": "peaceful, nostalgic, warm",
+      "Camera": "medium cowboy shot at eye level with shallow depth of field focused on both characters",
+      "Interaction": "Aerith leaning warmly beside Tifa while offering a yellow flower",
+      "Gaze": "Tifa glancing sideways at Aerith while Aerith smiles toward the viewer",
+      "Garment": "Aerith's pink ribbon and cropped jacket catching the soft breeze",
+      "Extra": "Crisp anime linework with soft painterly lighting across the wooden pews and stone floor."
+    }
+  },
+  "Negative": {
+    "Presets": [
+      { "Text": "worst quality", "Category": 0, "Weight": 1.0 },
+      { "Text": "low quality", "Category": 0, "Weight": 1.0 },
+      { "Text": "score_1", "Category": 0, "Weight": 1.0 },
+      { "Text": "score_2", "Category": 0, "Weight": 1.0 },
+      { "Text": "score_3", "Category": 0, "Weight": 1.0 },
+      { "Text": "blurry", "Category": 0, "Weight": 1.0 },
+      { "Text": "jpeg artifacts", "Category": 0, "Weight": 1.0 },
+      { "Text": "watermark", "Category": 0, "Weight": 1.0 },
+      { "Text": "signature", "Category": 0, "Weight": 1.0 },
+      { "Text": "bad anatomy", "Category": 0, "Weight": 1.0 },
+      { "Text": "bad hands", "Category": 0, "Weight": 1.0 },
+      { "Text": "extra digits", "Category": 0, "Weight": 1.0 },
+      { "Text": "missing fingers", "Category": 0, "Weight": 1.0 },
+      { "Text": "duplicate", "Category": 0, "Weight": 1.0 },
+      { "Text": "twins", "Category": 0, "Weight": 1.0 },
+      { "Text": "merged bodies", "Category": 0, "Weight": 1.0 }
+    ],
+    "General": [
+      { "Text": "3d", "Category": 0, "Weight": 1.0 },
+      { "Text": "photorealistic", "Category": 0, "Weight": 1.0 },
+      { "Text": "modern_city", "Category": 0, "Weight": 1.0 },
+      { "Text": "text", "Category": 0, "Weight": 1.0 }
+    ]
+  }
+}
