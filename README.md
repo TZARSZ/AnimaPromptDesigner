@@ -6,12 +6,16 @@ Because Anima works with Danbooru/Gelbooru-style tags, natural language captions
 
 This repository is distributed in a **barebones** state—no third-party binaries, model weights, or tag archives are bundled. On first launch, the app checks for missing dependencies (including Python 3) and offers to install or download them directly from their official upstream sources.
 
+<img width="509" height="285" alt="Screenshot 2026-12-21 061256" src="https://github.com/user-attachments/assets/1552951b-afe1-4422-bc10-fcba9001b965" />
+
 ## Key Features
 
 - **Built for Anima** — Structured prompt building geared toward Anima's tag + natural-language workflows (with full Gelbooru tag archive support).
 - **ComfyUI Integration** — Connects directly to a local ComfyUI instance via `ImageBackend\ImageGen.ps1`, letting you configure your ComfyUI directory, Python path, model/CLIP/VAE/LoRA files, workflow JSON, output folder, port, and VRAM behavior right from the app.
 - **Optional Local AI Helpers** — First-launch setup dialog can download KoboldCPP, the WD EVA02-Large Tagger v3, and the Gelbooru tag database, and install Python 3.12 via `winget` if needed.
 - **Portable & Barebones** — No hardcoded user paths, pre-bundled weights, or leftover caches.
+
+<img width="978" height="653" alt="Screenshot 2026-12-21 061356" src="https://github.com/user-attachments/assets/a8d6cdc2-1105-4424-a7a9-5c4a512f89ec" />
 
 ## Requirements
 
