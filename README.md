@@ -78,7 +78,7 @@ AnimaPromptDesigner/
 ├── Prompt Designer.exe          # Application launcher
 ├── Core/
 │   ├── PromptDesigner.ps1       # Main WPF interface and setup dialog
-│   ├── config.json              # App settings (defaults reset on clean clone)
+│   ├── config.json              # App settings
 │   ├── imagegen_config.json     # ComfyUI integration settings
 │   ├── app.ico
 │   └── splash.png
@@ -98,7 +98,7 @@ Missing runtime folders (`MagicBackend\Models`, `Saves\Outputs`, etc.) are creat
 
 ## Development
 
-This project was coded with **Gemini**.
+This project was coded with **Gemini Neon and Gemini Helium**.
 
 ## Third-Party Components
 
