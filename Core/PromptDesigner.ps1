@@ -4086,7 +4086,7 @@ function Show-SetupComponentsDialog {
                     if ($pyExe) {
                         $psiPip = New-Object System.Diagnostics.ProcessStartInfo
                         $psiPip.FileName = $pyExe
-                        $psiPip.Arguments = "-m pip install --upgrade onnxruntime-gpu[cuda,cudnn]"
+                        $psiPip.Arguments = "-m pip install --upgrade `"onnxruntime-gpu[cuda,cudnn]`" numpy pillow"
                         $psiPip.UseShellExecute = $false
                         $psiPip.CreateNoWindow = $true
                         $pPip = [System.Diagnostics.Process]::Start($psiPip)
@@ -4133,7 +4133,7 @@ function Show-SetupComponentsDialog {
             if ($pyExe) {
                 $statusLbl.Text = "Ensuring onnxruntime-gpu is installed..."
                 $dlg.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
-                foreach ($pipArgs in @("-m pip uninstall -y onnxruntime", "-m pip install --upgrade onnxruntime-gpu[cuda,cudnn]")) {
+                foreach ($pipArgs in @("-m pip uninstall -y onnxruntime", "-m pip install --upgrade `"onnxruntime-gpu[cuda,cudnn]`" numpy pillow")) {
                     $psiPip = New-Object System.Diagnostics.ProcessStartInfo
                     $psiPip.FileName = $pyExe
                     $psiPip.Arguments = $pipArgs

@@ -1171,16 +1171,17 @@ function Invoke-RunMagicPrompt {
         $tmpImg = "$env:TEMP\pd_tagger_input.jpg"
         [System.IO.File]::WriteAllBytes($tmpImg, [Convert]::FromBase64String($script:MagicImageB64))
         $taggerScript = Join-Path $script:MagicBackendDir "Tagger\tag_image.py"
-        $rawTags = Invoke-MagicTaggerResponsive -ScriptPath $taggerScript -ImagePath $tmpImg -StatusPrefix "Running WD EVA02 tagger"
-        [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_raw.txt", $rawTags, [System.Text.Encoding]::UTF8)
-        $rawTags = (($rawTags -split "`r?`n") | Where-Object { $_ -match '^(RATING|CHARACTER|GENERAL):' }) -join "`r`n"
+        $rawOut = Invoke-MagicTaggerResponsive -ScriptPath $taggerScript -ImagePath $tmpImg -StatusPrefix "Running WD EVA02 tagger"
+        [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_raw.txt", $rawOut, [System.Text.Encoding]::UTF8)
+        $rawTags = (($rawOut -split "`r?`n") | Where-Object { $_ -match '^(RATING|CHARACTER|GENERAL):' }) -join "`r`n"
         [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_filtered.txt", $rawTags, [System.Text.Encoding]::UTF8)
 
         $script:MagicState = "Off"
         Update-MagicUiState
 
         if ([string]::IsNullOrWhiteSpace($rawTags)) {
-            $script:MagicGenStatusText.Text = "Tagger returned empty output."
+            $lastErr = (($rawOut -split "`r?`n") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Last 1)
+            $script:MagicGenStatusText.Text = if ($lastErr) { "Tagger error: $lastErr" } else { "Tagger returned empty output." }
             return
         }
 
@@ -1247,15 +1248,16 @@ function Invoke-RunMagicPrompt {
         [System.IO.File]::WriteAllBytes($tmpImg, [Convert]::FromBase64String($script:MagicImageB64))
 
         $taggerScript = Join-Path $script:MagicBackendDir "Tagger\tag_image.py"
-        $rawTags = Invoke-MagicTaggerResponsive -ScriptPath $taggerScript -ImagePath $tmpImg -StatusPrefix "Pass 1/2: Running WD EVA02 tagger"
-        [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_raw.txt", $rawTags, [System.Text.Encoding]::UTF8)
-        $rawTags = (($rawTags -split "`r?`n") | Where-Object { $_ -match '^(RATING|CHARACTER|GENERAL):' }) -join "`r`n"
+        $rawOut = Invoke-MagicTaggerResponsive -ScriptPath $taggerScript -ImagePath $tmpImg -StatusPrefix "Pass 1/2: Running WD EVA02 tagger"
+        [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_raw.txt", $rawOut, [System.Text.Encoding]::UTF8)
+        $rawTags = (($rawOut -split "`r?`n") | Where-Object { $_ -match '^(RATING|CHARACTER|GENERAL):' }) -join "`r`n"
         [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_filtered.txt", $rawTags, [System.Text.Encoding]::UTF8)
 
         if ([string]::IsNullOrWhiteSpace($rawTags)) {
             $script:MagicState = "Ready"
             Update-MagicUiState
-            $script:MagicGenStatusText.Text = "Tagger returned empty output."
+            $lastErr = (($rawOut -split "`r?`n") | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Last 1)
+            $script:MagicGenStatusText.Text = if ($lastErr) { "Tagger error: $lastErr" } else { "Tagger returned empty output." }
             return
         }
 
