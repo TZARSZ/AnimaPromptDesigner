@@ -1,7 +1,7 @@
-﻿{
-    "IncludeDeprecated":  false,
-    "LoadSampleOnLaunch":  true,
+{
     "AutoSolo":  true,
-    "StripWeightsInNL":  true,
-    "SuppressSetupPrompt":  false
+    "IncludeDeprecated":  false,
+    "SuppressSetupPrompt":  false,
+    "LoadSampleOnLaunch":  true,
+    "StripWeightsInNL":  true
 }

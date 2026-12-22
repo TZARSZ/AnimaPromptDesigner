@@ -1,6 +1,6 @@
-﻿{
+{
     "ExtraArgs":  "",
-    "OutputDir":  "",
+    "OutputDir":  "C:\\Users\\Nick\\Desktop\\PromptDesigner\\Saves\\Outputs",
     "PythonExe":  "",
     "GallerySort":  "Newest",
     "ClipFile":  "",
@@ -10,6 +10,6 @@
     "VaeFile":  "",
     "Port":  8188,
     "GallerySize":  210,
-    "AutoFreeVram":  false,
+    "AutoFreeVram":  true,
     "ModelFile":  ""
 }

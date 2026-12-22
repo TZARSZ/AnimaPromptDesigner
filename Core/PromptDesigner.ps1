@@ -3809,20 +3809,31 @@ function Show-SetupComponentsDialog {
     $hasTagger = (Test-Path -LiteralPath $onnxPath) -and (Test-Path -LiteralPath $csvPath)
     $hasTags   = (Test-Path -LiteralPath $jsonlPath) -or (Test-Path -LiteralPath $script:CachePath)
 
+    $script:ResolvedPythonExe = ""
     $hasPython = $false
     $pyCandidates = New-Object System.Collections.Generic.List[string]
+
     foreach ($pyCmd in @("python", "python3", "py")) {
         $cmdInfo = Get-Command $pyCmd -ErrorAction SilentlyContinue
-        if ($cmdInfo -and $cmdInfo.Source) {
+        if ($cmdInfo -and $cmdInfo.Source -and -not $pyCandidates.Contains($cmdInfo.Source)) {
             [void]$pyCandidates.Add($cmdInfo.Source)
         }
     }
-    foreach ($extra in @(
-        (Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\python.exe"),
-        (Join-Path $env:LOCALAPPDATA "Microsoft\WindowsApps\python3.exe")
+
+    foreach ($scanRoot in @(
+        (Join-Path $env:LOCALAPPDATA "Programs\Python"),
+        "C:\Program Files",
+        "C:\"
     )) {
-        if ((Test-Path -LiteralPath $extra) -and -not $pyCandidates.Contains($extra)) {
-            [void]$pyCandidates.Add($extra)
+        if (Test-Path -LiteralPath $scanRoot) {
+            Get-ChildItem -LiteralPath $scanRoot -Filter "Python3*" -Directory -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending |
+                ForEach-Object {
+                    $exe = Join-Path $_.FullName "python.exe"
+                    if ((Test-Path -LiteralPath $exe) -and -not $pyCandidates.Contains($exe)) {
+                        [void]$pyCandidates.Add($exe)
+                    }
+                }
         }
     }
 
@@ -3830,7 +3841,7 @@ function Show-SetupComponentsDialog {
         try {
             $psi = New-Object System.Diagnostics.ProcessStartInfo
             $psi.FileName = $pyPath
-            $psi.Arguments = "--version"
+            $psi.Arguments = if ((Split-Path $pyPath -Leaf) -ieq "py.exe") { "-3 --version" } else { "--version" }
             $psi.UseShellExecute = $false
             $psi.CreateNoWindow = $true
             $psi.RedirectStandardOutput = $true
@@ -3838,10 +3849,12 @@ function Show-SetupComponentsDialog {
             $p = [System.Diagnostics.Process]::Start($psi)
             $out = $p.StandardOutput.ReadToEnd()
             $err = $p.StandardError.ReadToEnd()
-            $p.WaitForExit(3000) | Out-Null
-            if ($p.HasExited -and $p.ExitCode -eq 0 -and "$out $err" -match 'Python 3\.') {
+            if ($p.WaitForExit(3000) -and $p.ExitCode -eq 0 -and "$out $err" -match 'Python 3\.') {
+                $script:ResolvedPythonExe = $pyPath
                 $hasPython = $true
                 break
+            } elseif (-not $p.HasExited) {
+                try { $p.Kill() } catch {}
             }
         } catch { }
     }
@@ -4049,6 +4062,39 @@ function Show-SetupComponentsDialog {
                 }
                 if ($pPy.ExitCode -eq 0) {
                     $okCount++
+                    $statusLbl.Text = "Installing onnxruntime-gpu via pip..."
+                    $dlg.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                    $pyExe = ""
+                    foreach ($scanRoot in @(
+                        (Join-Path $env:LOCALAPPDATA "Programs\Python"),
+                        "C:\Program Files",
+                        "C:\"
+                    )) {
+                        if (Test-Path -LiteralPath $scanRoot) {
+                            $hit = Get-ChildItem -LiteralPath $scanRoot -Filter "Python3*" -Directory -ErrorAction SilentlyContinue |
+                                Sort-Object Name -Descending |
+                                ForEach-Object { Join-Path $_.FullName "python.exe" } |
+                                Where-Object { Test-Path -LiteralPath $_ } |
+                                Select-Object -First 1
+                            if ($hit) { $pyExe = $hit; break }
+                        }
+                    }
+                    if (-not $pyExe) {
+                        $cmdInfo = Get-Command "python" -ErrorAction SilentlyContinue
+                        if ($cmdInfo -and $cmdInfo.Source) { $pyExe = $cmdInfo.Source }
+                    }
+                    if ($pyExe) {
+                        $psiPip = New-Object System.Diagnostics.ProcessStartInfo
+                        $psiPip.FileName = $pyExe
+                        $psiPip.Arguments = "-m pip install --upgrade onnxruntime-gpu[cuda,cudnn]"
+                        $psiPip.UseShellExecute = $false
+                        $psiPip.CreateNoWindow = $true
+                        $pPip = [System.Diagnostics.Process]::Start($psiPip)
+                        while (-not $pPip.HasExited) {
+                            $dlg.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                            Start-Sleep -Milliseconds 150
+                        }
+                    }
                     $tasks += @{ Label = "Python 3.12" }
                 } else {
                     $statusLbl.Text = "winget Python install returned code $($pPy.ExitCode). Opening python.org..."
@@ -4057,6 +4103,48 @@ function Show-SetupComponentsDialog {
             } else {
                 $statusLbl.Text = "winget not found. Opened python.org in your browser to install Python."
                 Start-Process "https://www.python.org/downloads/windows/"
+            }
+        } elseif ($okCount -eq $tasks.Count -and $chkTagger.IsEnabled -and [bool]$chkTagger.IsChecked) {
+            $pyExe = if (-not [string]::IsNullOrWhiteSpace($script:ResolvedPythonExe) -and (Test-Path -LiteralPath $script:ResolvedPythonExe)) {
+                $script:ResolvedPythonExe
+            } else {
+                ""
+            }
+            if (-not $pyExe) {
+                foreach ($scanRoot in @(
+                    (Join-Path $env:LOCALAPPDATA "Programs\Python"),
+                    "C:\Program Files",
+                    "C:\"
+                )) {
+                    if (Test-Path -LiteralPath $scanRoot) {
+                        $hit = Get-ChildItem -LiteralPath $scanRoot -Filter "Python3*" -Directory -ErrorAction SilentlyContinue |
+                            Sort-Object Name -Descending |
+                            ForEach-Object { Join-Path $_.FullName "python.exe" } |
+                            Where-Object { Test-Path -LiteralPath $_ } |
+                            Select-Object -First 1
+                        if ($hit) { $pyExe = $hit; break }
+                    }
+                }
+            }
+            if (-not $pyExe) {
+                $cmdInfo = Get-Command "python" -ErrorAction SilentlyContinue
+                if ($cmdInfo -and $cmdInfo.Source) { $pyExe = $cmdInfo.Source }
+            }
+            if ($pyExe) {
+                $statusLbl.Text = "Ensuring onnxruntime-gpu is installed..."
+                $dlg.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                foreach ($pipArgs in @("-m pip uninstall -y onnxruntime", "-m pip install --upgrade onnxruntime-gpu[cuda,cudnn]")) {
+                    $psiPip = New-Object System.Diagnostics.ProcessStartInfo
+                    $psiPip.FileName = $pyExe
+                    $psiPip.Arguments = $pipArgs
+                    $psiPip.UseShellExecute = $false
+                    $psiPip.CreateNoWindow = $true
+                    $pPip = [System.Diagnostics.Process]::Start($psiPip)
+                    while (-not $pPip.HasExited) {
+                        $dlg.Dispatcher.Invoke([Action]{}, [System.Windows.Threading.DispatcherPriority]::Background)
+                        Start-Sleep -Milliseconds 150
+                    }
+                }
             }
         }
 

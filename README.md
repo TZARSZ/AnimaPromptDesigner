@@ -6,23 +6,6 @@ Because Anima works with Danbooru/Gelbooru-style tags, natural language captions
 
 This repository is distributed in a **barebones** state—no third-party binaries, model weights, or tag archives are bundled. On first launch, the app checks for missing dependencies (including Python 3) and offers to install or download them directly from their official upstream sources.
 
-<img width="509" height="285" alt="Screenshot 2026-12-21 061256" src="https://github.com/user-attachments/assets/1552951b-afe1-4422-bc10-fcba9001b965" />
-
-## How It Works
-
-Instead of editing one long wall of text, you assemble a prompt across dedicated sections and save reusable presets for individual pieces (like a character's outfit, a background, or a negative preset) or full prompts. Prompt Designer then combines those pieces into a formatted prompt you can copy, expand with a local LLM, or send straight to ComfyUI.
-
-### Main Tabs
-
-- **Characters** — Define who is in the scene using reusable tag blocks organized by series, character, body, face, hair, and outfit.
-- **Composition** — Set up the shot itself, including framing, pose, expression, background, and natural-language description.
-- **Meta** — Control quality tags, artist tags, and general meta tags.
-- **Negative** — Manage negative prompt tags and reusable negative presets to keep unwanted elements out of generations.
-- **Magic Prompt** *(via `MagicBackend\MagicPrompt.ps1`)* — Connect to a local KoboldCPP `.gguf` model to assist with or expand prompts, and run the optional WD EVA02-Large image tagger to pull tags from reference images.
-- **Image Generation** *(via `ImageBackend\ImageGen.ps1`)* — Connect to your local ComfyUI server to configure models/LoRAs/VAEs/workflows, generate images directly from the app, and browse saved outputs.
-
-<img width="978" height="653" alt="Screenshot 2026-12-21 061356" src="https://github.com/user-attachments/assets/a8d6cdc2-1105-4424-a7a9-5c4a512f89ec" />
-
 ## Key Features
 
 - **Built for Anima** — Structured prompt building geared toward Anima's tag + natural-language workflows (with full Gelbooru tag archive support).
@@ -78,7 +61,7 @@ AnimaPromptDesigner/
 ├── Prompt Designer.exe          # Application launcher
 ├── Core/
 │   ├── PromptDesigner.ps1       # Main WPF interface and setup dialog
-│   ├── config.json              # App settings
+│   ├── config.json              # App settings (defaults reset on clean clone)
 │   ├── imagegen_config.json     # ComfyUI integration settings
 │   ├── app.ico
 │   └── splash.png
@@ -98,7 +81,7 @@ Missing runtime folders (`MagicBackend\Models`, `Saves\Outputs`, etc.) are creat
 
 ## Development
 
-This project was coded with **Gemini Neon and Gemini Helium**.
+This project was coded with **Gemini**.
 
 ## Third-Party Components
 

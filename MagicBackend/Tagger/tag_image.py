@@ -1,9 +1,11 @@
-﻿import csv
+import csv
 import os
 import sys
 import numpy as np
 from PIL import Image
 import onnxruntime as ort
+if hasattr(ort, "preload_dlls"):
+    ort.preload_dlls()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(HERE, "model.onnx")
@@ -53,7 +55,7 @@ def main():
     gen_th = float(sys.argv[2]) if len(sys.argv) > 2 else GENERAL_THRESH
     char_th = float(sys.argv[3]) if len(sys.argv) > 3 else CHAR_THRESH
 
-    sess = ort.InferenceSession(MODEL_PATH, providers=["CPUExecutionProvider"])
+    sess = ort.InferenceSession(MODEL_PATH, providers=["CUDAExecutionProvider", "CPUExecutionProvider"])
     input_meta = sess.get_inputs()[0]
     size = input_meta.shape[1]
 

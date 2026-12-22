@@ -723,9 +723,18 @@ function Invoke-MagicTaggerResponsive {
         [string]$ImagePath,
         [string]$StatusPrefix = "Running WD EVA02 tagger"
     )
+    $pyExe = if (-not [string]::IsNullOrWhiteSpace($script:ResolvedPythonExe) -and (Test-Path -LiteralPath $script:ResolvedPythonExe)) {
+        $script:ResolvedPythonExe
+    } else {
+        "python"
+    }
     $psi = New-Object System.Diagnostics.ProcessStartInfo
-    $psi.FileName = "python"
-    $psi.Arguments = "`"$ScriptPath`" `"$ImagePath`" 0.35 0.75"
+    $psi.FileName = $pyExe
+    $psi.Arguments = if ((Split-Path $pyExe -Leaf) -ieq "py.exe") {
+        "-3 `"$ScriptPath`" `"$ImagePath`" 0.35 0.75"
+    } else {
+        "`"$ScriptPath`" `"$ImagePath`" 0.35 0.75"
+    }
     $psi.UseShellExecute = $false
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
@@ -1041,7 +1050,7 @@ STRICT RULES:
    - Keep "character" strictly for official booru character names (as in rule 4), never outfit/weapon/accessory tags, and never repeat tags inside any array. Put any replaced/removed reference items into "negative.general" when overriding the image.
 3. Tag formatting: Use standard lowercase Gelbooru/Danbooru tags with underscores (e.g., long_hair, blue_eyes, thighhighs, cowboy_shot, looking_at_viewer, arched_back). Keep tags atomic (one concept per tag, never sentences inside tag arrays).
 4. Subject counts: Do NOT put 1girl, 2girls, 1boy, solo, etc. into any tag array. Instead create one object per character in the "characters" array and set each character's "gender" strictly to "girl", "boy", "other", or "none".
-5. Character & Series boxes: Put official booru character names in "character" (e.g., tifa_lockhart) and copyright/series names in "series" (e.g., final_fantasy_vii, or original for OCs). Give each character a clean "name" for its UI tab header.
+5. Character & Series boxes: Put official booru character names in "character" (using underscores, e.g., character_name) and copyright/series names in "series" (using underscores, e.g., series_name, or original for OCs). Give each character a clean "name" for its UI tab header.
 6. Appearance vs Composition:
    - "body": physique, skin tone, breast/body traits, species features (wings, tail, elf_ears, etc.)
    - "hair": hair length, color, style, bangs, accessories in hair
@@ -1164,6 +1173,7 @@ function Invoke-RunMagicPrompt {
         $taggerScript = Join-Path $script:MagicBackendDir "Tagger\tag_image.py"
         $rawTags = Invoke-MagicTaggerResponsive -ScriptPath $taggerScript -ImagePath $tmpImg -StatusPrefix "Running WD EVA02 tagger"
         [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_raw.txt", $rawTags, [System.Text.Encoding]::UTF8)
+        $rawTags = (($rawTags -split "`r?`n") | Where-Object { $_ -match '^(RATING|CHARACTER|GENERAL):' }) -join "`r`n"
         [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_filtered.txt", $rawTags, [System.Text.Encoding]::UTF8)
 
         $script:MagicState = "Off"
@@ -1239,6 +1249,7 @@ function Invoke-RunMagicPrompt {
         $taggerScript = Join-Path $script:MagicBackendDir "Tagger\tag_image.py"
         $rawTags = Invoke-MagicTaggerResponsive -ScriptPath $taggerScript -ImagePath $tmpImg -StatusPrefix "Pass 1/2: Running WD EVA02 tagger"
         [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_raw.txt", $rawTags, [System.Text.Encoding]::UTF8)
+        $rawTags = (($rawTags -split "`r?`n") | Where-Object { $_ -match '^(RATING|CHARACTER|GENERAL):' }) -join "`r`n"
         [System.IO.File]::WriteAllText("$env:TEMP\pd_pass1_filtered.txt", $rawTags, [System.Text.Encoding]::UTF8)
 
         if ([string]::IsNullOrWhiteSpace($rawTags)) {
@@ -1294,8 +1305,8 @@ $pRule
         messages          = @($sysMsg, $usrMsg)
         temperature       = 0.4
         top_p             = 0.85
-        rep_pen           = 1.05
-        rep_pen_range     = 256
+        rep_pen           = 1.12
+        rep_pen_range     = 512
         rep_pen_slope     = 0.7
         frequency_penalty = 0.0
         presence_penalty  = 0.0
@@ -1316,8 +1327,8 @@ $pRule
         messages          = @($sysMsg, $usrMsg)
         temperature       = 0.4
         top_p             = 0.85
-        rep_pen           = 1.05
-        rep_pen_range     = 256
+        rep_pen           = 1.12
+        rep_pen_range     = 512
         rep_pen_slope     = 0.7
         frequency_penalty = 0.0
         presence_penalty  = 0.0
@@ -1411,10 +1422,11 @@ function Validate-MagicTagArray {
         $RawArray,
         [int]$DefaultCategory = 0,
         [bool]$IsArtist = $false,
-        [bool]$AllowBuiltin = $false
+        [bool]$AllowBuiltin = $false,
+        [System.Collections.Generic.HashSet[string]]$SharedSeen = $null
     )
     $out = New-Object System.Collections.ArrayList
-    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    if ($null -ne $SharedSeen) { $seen = $SharedSeen } else { $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase) }
     $incDep = [bool]$script:Config.IncludeDeprecated
     $strict = [bool]$script:MagicStrictCheck.IsChecked
 
@@ -1446,16 +1458,18 @@ function Validate-MagicTagArray {
 }
 
 function Build-ValidatedMagicPlan($ParsedObj) {
+    $seenGlobal = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $seenNeg    = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
     $plan = [PSCustomObject]@{
         Meta = @{
-            Quality  = Validate-MagicTagArray -RawArray $ParsedObj.meta.quality   -DefaultCategory 5 -AllowBuiltin $true
-            MetaTags = Validate-MagicTagArray -RawArray $ParsedObj.meta.meta_tags -DefaultCategory 5 -AllowBuiltin $true
-            Artists  = Validate-MagicTagArray -RawArray $ParsedObj.meta.artists   -DefaultCategory 1 -IsArtist $true
+            Quality  = Validate-MagicTagArray -RawArray $ParsedObj.meta.quality   -DefaultCategory 5 -AllowBuiltin $true -SharedSeen $seenGlobal
+            MetaTags = Validate-MagicTagArray -RawArray $ParsedObj.meta.meta_tags -DefaultCategory 5 -AllowBuiltin $true -SharedSeen $seenGlobal
+            Artists  = Validate-MagicTagArray -RawArray $ParsedObj.meta.artists   -DefaultCategory 1 -IsArtist $true -SharedSeen $seenGlobal
         }
         Characters = (New-Object System.Collections.ArrayList)
         Composition = @{
-            Framing    = Validate-MagicTagArray -RawArray $ParsedObj.composition.framing    -DefaultCategory 0
-            Background = Validate-MagicTagArray -RawArray $ParsedObj.composition.background -DefaultCategory 0
+            Framing    = Validate-MagicTagArray -RawArray $ParsedObj.composition.framing    -DefaultCategory 0 -SharedSeen $seenGlobal
+            Background = Validate-MagicTagArray -RawArray $ParsedObj.composition.background -DefaultCategory 0 -SharedSeen $seenGlobal
             NL = @{
                 Scene       = if ($ParsedObj.composition.nl) { [string]$ParsedObj.composition.nl.scene } else { "" }
                 Lighting    = if ($ParsedObj.composition.nl) { [string]$ParsedObj.composition.nl.lighting } else { "" }
@@ -1469,8 +1483,8 @@ function Build-ValidatedMagicPlan($ParsedObj) {
             Description = [string]$ParsedObj.composition.description
         }
         Negative = @{
-            Presets = Validate-MagicTagArray -RawArray $ParsedObj.negative.presets -DefaultCategory 0 -AllowBuiltin $true
-            General = Validate-MagicTagArray -RawArray $ParsedObj.negative.general -DefaultCategory 0 -AllowBuiltin $true
+            Presets = Validate-MagicTagArray -RawArray $ParsedObj.negative.presets -DefaultCategory 0 -AllowBuiltin $true -SharedSeen $seenNeg
+            General = Validate-MagicTagArray -RawArray $ParsedObj.negative.general -DefaultCategory 0 -AllowBuiltin $true -SharedSeen $seenNeg
         }
     }
 
@@ -1490,19 +1504,20 @@ function Build-ValidatedMagicPlan($ParsedObj) {
         $tgt = -1
         if ($null -ne $rc.target_char_index) { [void][int]::TryParse([string]$rc.target_char_index, [ref]$tgt) }
 
+        $seenChar = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase); $seenChar.UnionWith($seenGlobal)
         [void]$plan.Characters.Add([PSCustomObject]@{
             Name            = $nm
             Gender          = $gen
             Position        = $pos
             TargetCharIndex = $tgt
-            Character       = Validate-MagicTagArray -RawArray $rc.character  -DefaultCategory 4
-            Series          = Validate-MagicTagArray -RawArray $rc.series     -DefaultCategory 3
-            Body            = Validate-MagicTagArray -RawArray $rc.body       -DefaultCategory 0
-            Hair            = Validate-MagicTagArray -RawArray $rc.hair       -DefaultCategory 0
-            Face            = Validate-MagicTagArray -RawArray $rc.face       -DefaultCategory 0
-            Outfit          = Validate-MagicTagArray -RawArray $rc.outfit     -DefaultCategory 0
-            Pose            = Validate-MagicTagArray -RawArray $rc.pose       -DefaultCategory 0
-            Expression      = Validate-MagicTagArray -RawArray $rc.expression -DefaultCategory 0
+            Character       = Validate-MagicTagArray -RawArray $rc.character  -DefaultCategory 4 -SharedSeen $seenChar
+            Series          = Validate-MagicTagArray -RawArray $rc.series     -DefaultCategory 3 -SharedSeen $seenChar
+            Body            = Validate-MagicTagArray -RawArray $rc.body       -DefaultCategory 0 -SharedSeen $seenChar
+            Hair            = Validate-MagicTagArray -RawArray $rc.hair       -DefaultCategory 0 -SharedSeen $seenChar
+            Face            = Validate-MagicTagArray -RawArray $rc.face       -DefaultCategory 0 -SharedSeen $seenChar
+            Outfit          = Validate-MagicTagArray -RawArray $rc.outfit     -DefaultCategory 0 -SharedSeen $seenChar
+            Pose            = Validate-MagicTagArray -RawArray $rc.pose       -DefaultCategory 0 -SharedSeen $seenChar
+            Expression      = Validate-MagicTagArray -RawArray $rc.expression -DefaultCategory 0 -SharedSeen $seenChar
         })
         $idx++
     }
@@ -2290,7 +2305,7 @@ $p3NlRule
         $script:MagicLogExpander.IsExpanded = $true
         $script:MagicGenStatusText.Text = "JSON parse error."
         [System.Windows.MessageBox]::Show(
-            "Failed to parse model output as Magic Prompt JSON:`r`n$($_.Exception.Message)`r`n`r`nInspect 'Last Raw Model Output' in the Backend Log expander below.",
+            "Failed to parse model output as Magic Prompt JSON:`r`nLine $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)`r`n$($_.InvocationInfo.Line.Trim())`r`n`r`nInspect 'Last Raw Model Output' in the Backend Log expander below.",
             "Magic Prompt Parse Error",
             "OK",
             "Warning"
